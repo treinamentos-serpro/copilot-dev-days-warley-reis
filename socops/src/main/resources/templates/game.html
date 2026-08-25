@@ -7,9 +7,318 @@
     <link rel="stylesheet" th:href="@{/css/app.css}"/>
     <link rel="icon" type="image/png" th:href="@{/favicon.png}"/>
     <style>
+        /* ── Google Fonts must be first in the style block ─────── */
+        @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600&display=swap');
+
         /* active-state tweaks that need pseudo-class selectors */
         .tile-active:active { background-color: #f3f4f6 !important; }
         .accent-active:active { background-color: #3b82f6 !important; }
+
+        /* ── Lobby: dark spatial design ───────────────────────── */
+
+        :root {
+            --void: #080c14;
+            --deep: #0e1525;
+            --surface: #141e35;
+            --rim: #1e2d4d;
+            --pulse: #3d7ef5;
+            --pulse-dim: rgba(61,126,245,0.18);
+            --pulse-glow: rgba(61,126,245,0.55);
+            --join: #00e5a0;
+            --join-dim: rgba(0,229,160,0.15);
+            --join-glow: rgba(0,229,160,0.45);
+            --text-bright: #e8edf8;
+            --text-mid: #8899bb;
+            --text-dim: #3d5077;
+            --mono: 'Space Mono', 'Courier New', monospace;
+            --sans: 'DM Sans', system-ui, sans-serif;
+        }
+
+        #lobbyView {
+            background: var(--void);
+            font-family: var(--sans);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* star-field layer */
+        #lobbyView::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,0.55) 0%, transparent 100%),
+                radial-gradient(1px 1px at 34% 7%,  rgba(255,255,255,0.35) 0%, transparent 100%),
+                radial-gradient(1px 1px at 56% 23%, rgba(255,255,255,0.45) 0%, transparent 100%),
+                radial-gradient(1px 1px at 78% 11%, rgba(255,255,255,0.30) 0%, transparent 100%),
+                radial-gradient(1px 1px at 91% 42%, rgba(255,255,255,0.40) 0%, transparent 100%),
+                radial-gradient(1px 1px at 8%  61%, rgba(255,255,255,0.30) 0%, transparent 100%),
+                radial-gradient(1px 1px at 44% 77%, rgba(255,255,255,0.25) 0%, transparent 100%),
+                radial-gradient(1px 1px at 67% 89%, rgba(255,255,255,0.35) 0%, transparent 100%),
+                radial-gradient(1px 1px at 23% 93%, rgba(255,255,255,0.20) 0%, transparent 100%),
+                radial-gradient(1px 1px at 88% 74%, rgba(255,255,255,0.40) 0%, transparent 100%),
+                radial-gradient(1px 1px at 50% 50%, rgba(255,255,255,0.15) 0%, transparent 100%),
+                radial-gradient(1px 1px at 3%  35%, rgba(255,255,255,0.28) 0%, transparent 100%),
+                radial-gradient(1px 1px at 73% 58%, rgba(255,255,255,0.22) 0%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 29% 44%, rgba(255,255,255,0.18) 0%, transparent 100%),
+                radial-gradient(1px 1px at 95% 20%, rgba(255,255,255,0.32) 0%, transparent 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* bottom-edge horizon glow */
+        #lobbyView::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 38%;
+            background: radial-gradient(ellipse 90% 60% at 50% 110%, var(--pulse-dim) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .lobby-inner {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 22rem;
+        }
+
+        /* ── orbital rings ── */
+        .lobby-orbits {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 2rem;
+            flex-shrink: 0;
+        }
+
+        .orbit-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .orbit-ring-1 {
+            width: 180px; height: 180px;
+            border-color: var(--rim);
+        }
+        .orbit-ring-2 {
+            width: 130px; height: 130px;
+            border-color: rgba(61,126,245,0.25);
+            animation: spin-orbit 18s linear infinite;
+        }
+        .orbit-ring-3 {
+            width: 80px; height: 80px;
+            border-color: rgba(0,229,160,0.20);
+            animation: spin-orbit 11s linear infinite reverse;
+        }
+
+        @keyframes spin-orbit {
+            from { transform: translate(-50%,-50%) rotate(0deg); }
+            to   { transform: translate(-50%,-50%) rotate(360deg); }
+        }
+
+        /* satellite dots on orbit-ring-2 */
+        .orbit-ring-2::before,
+        .orbit-ring-2::after {
+            content: '';
+            position: absolute;
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--pulse);
+            box-shadow: 0 0 6px 2px var(--pulse-glow);
+        }
+        .orbit-ring-2::before { top: -3.5px; left: 50%; transform: translateX(-50%); }
+        .orbit-ring-2::after  { bottom: -3.5px; left: 50%; transform: translateX(-50%); }
+
+        .orbit-ring-3::before {
+            content: '';
+            position: absolute;
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--join);
+            box-shadow: 0 0 6px 2px var(--join-glow);
+            top: -3px; left: 50%; transform: translateX(-50%);
+        }
+
+        /* centre node */
+        .orbit-core {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 1.5px solid var(--pulse);
+            box-shadow: 0 0 14px 4px var(--pulse-glow);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+
+        /* participant dots floating around orbits */
+        .participant-dot {
+            position: absolute;
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--pulse);
+            opacity: 0;
+            animation: dot-arrive 0.6s ease-out forwards;
+        }
+        @keyframes dot-arrive {
+            from { opacity: 0; transform: scale(0.3); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        /* ── wordmark ── */
+        .lobby-wordmark {
+            font-family: var(--mono);
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-bright);
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+        .lobby-tagline {
+            font-size: 0.8rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--text-mid);
+            margin-bottom: 2rem;
+            font-family: var(--mono);
+        }
+
+        /* ── activity strip ── */
+        .activity-strip {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: var(--surface);
+            border: 1px solid var(--rim);
+            border-radius: 0.5rem;
+            padding: 0.6rem 1rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.78rem;
+        }
+        .activity-pip {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--join);
+            box-shadow: 0 0 5px 2px var(--join-glow);
+            flex-shrink: 0;
+            animation: pip-pulse 2s ease-in-out infinite;
+        }
+        @keyframes pip-pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 5px 2px var(--join-glow); }
+            50%       { opacity: 0.55; box-shadow: 0 0 2px 1px var(--join-dim); }
+        }
+        .activity-text {
+            color: var(--text-mid);
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.04em;
+        }
+        .activity-text strong {
+            color: var(--join);
+            font-weight: 700;
+        }
+
+        /* ── how-to card ── */
+        .rules-card {
+            background: var(--surface);
+            border: 1px solid var(--rim);
+            border-radius: 0.6rem;
+            padding: 1rem 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+        .rules-card-header {
+            font-size: 0.7rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            font-family: var(--mono);
+            margin-bottom: 0.75rem;
+        }
+        .rules-list {
+            list-style: none;
+            padding: 0; margin: 0;
+        }
+        .rules-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            color: var(--text-mid);
+            font-size: 0.84rem;
+            line-height: 1.45;
+            padding: 0.25rem 0;
+            border-bottom: 1px solid var(--rim);
+        }
+        .rules-list li:last-child { border-bottom: none; }
+        .rules-num {
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            color: var(--pulse);
+            min-width: 1.1rem;
+            padding-top: 0.15rem;
+            font-weight: 700;
+        }
+
+        /* ── enter-room button ── */
+        .enter-btn {
+            width: 100%;
+            background: var(--join-dim);
+            border: 1.5px solid var(--join);
+            color: var(--join);
+            font-family: var(--mono);
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+        }
+        .enter-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(0,229,160,0.12) 50%, transparent 100%);
+            transform: translateX(-100%);
+            transition: transform 0.4s ease;
+        }
+        .enter-btn:hover::before { transform: translateX(100%); }
+        .enter-btn:hover {
+            background: rgba(0,229,160,0.22);
+            box-shadow: 0 0 18px 4px var(--join-glow);
+        }
+        .enter-btn:active {
+            transform: scale(0.98);
+            background: rgba(0,229,160,0.10);
+        }
+
+        /* ── staggered entrance animations ── */
+        @keyframes fade-up {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .lobby-anim-1 { animation: fade-up 0.5s ease-out 0.05s both; }
+        .lobby-anim-2 { animation: fade-up 0.5s ease-out 0.18s both; }
+        .lobby-anim-3 { animation: fade-up 0.5s ease-out 0.30s both; }
+        .lobby-anim-4 { animation: fade-up 0.5s ease-out 0.44s both; }
+        .lobby-anim-5 { animation: fade-up 0.5s ease-out 0.58s both; }
+
+        /* ── responsive floor ── */
+        @media (max-height: 600px) {
+            .lobby-orbits { width: 130px; height: 130px; margin-bottom: 1.2rem; }
+            .orbit-ring-1 { width: 130px; height: 130px; }
+            .orbit-ring-2 { width: 94px;  height: 94px; }
+            .orbit-ring-3 { width: 58px;  height: 58px; }
+        }
     </style>
 </head>
 <body class="h-full">
@@ -17,23 +326,45 @@
 <!-- ============================================================= -->
 <!--  LOBBY — visible before a game starts                          -->
 <!-- ============================================================= -->
-<div id="lobbyView" class="flex flex-col items-center justify-center min-h-full p-6 bg-gray-50">
-    <div class="text-center max-w-sm">
-        <h1 class="text-4xl font-bold text-gray-900 mb-2">Soc Ops</h1>
-        <p class="text-lg text-gray-600 mb-8">Social Bingo</p>
+<div id="lobbyView" class="flex flex-col items-center justify-center min-h-full p-6">
+    <div class="lobby-inner text-center">
 
-        <div class="bg-white rounded-lg p-6 shadow-sm border border-gray-200 mb-8">
-            <h2 class="font-semibold text-gray-800 mb-3">How to play</h2>
-            <ul class="text-left text-gray-600 text-sm space-y-2">
-                <li>• Find people who match the questions</li>
-                <li>• Tap a square when you find a match</li>
-                <li>• Get 5 in a row to win!</li>
+        <!-- orbital rings -->
+        <div class="lobby-orbits lobby-anim-1" aria-hidden="true">
+            <div class="orbit-ring orbit-ring-1"></div>
+            <div class="orbit-ring orbit-ring-2"></div>
+            <div class="orbit-ring orbit-ring-3"></div>
+            <!-- participant dots placed by JS -->
+            <div class="orbit-core">&#128101;</div>
+        </div>
+
+        <!-- wordmark -->
+        <div class="lobby-anim-2">
+            <h1 class="lobby-wordmark">Soc Ops</h1>
+            <p class="lobby-tagline">Social Bingo &mdash; Find your squad</p>
+        </div>
+
+        <!-- live-activity strip -->
+        <div class="activity-strip lobby-anim-3" aria-live="polite">
+            <span class="activity-pip" aria-hidden="true"></span>
+            <span class="activity-text">Room open &mdash; <strong id="roomCount">waiting for players</strong></span>
+        </div>
+
+        <!-- how-to card -->
+        <div class="rules-card lobby-anim-4">
+            <p class="rules-card-header">Mission brief</p>
+            <ul class="rules-list">
+                <li><span class="rules-num">01</span><span>Find people who match the squares</span></li>
+                <li><span class="rules-num">02</span><span>Tap a square when you find a match</span></li>
+                <li><span class="rules-num">03</span><span>Get 5 in a row to win!</span></li>
             </ul>
         </div>
 
+        <!-- enter-room CTA -->
         <button onclick="launchGame()"
-                class="w-full bg-accent text-white font-semibold py-4 px-8 rounded-lg text-lg accent-active transition-colors">
-            Start Game
+                class="enter-btn lobby-anim-5"
+                aria-label="Enter the shared social room and start the game">
+            &#8618;&nbsp; Enter the Room
         </button>
     </div>
 </div>
@@ -322,6 +653,57 @@
         showPhase(currentPhase);
     } else {
         showPhase("LOBBY");
+    }
+})();
+</script>
+
+<!-- ── Lobby ambient: participant dots + room counter ── -->
+<script>
+(function () {
+    /* Scatter dots around the orbit rings to suggest people in the room */
+    var orbits = document.querySelector('.lobby-orbits');
+    if (!orbits) { return; }
+
+    var count = 6 + Math.floor(Math.random() * 5); /* 6-10 dots */
+    /* Use actual rendered size so responsive shrink is handled correctly */
+    var size = orbits.offsetWidth;
+    var cx = size / 2, cy = size / 2;
+    var scale = size / 180;                          /* 180px = design baseline */
+    var radii = [55 * scale, 75 * scale, 88 * scale];
+
+    for (var i = 0; i < count; i++) {
+        (function (idx) {
+            var r   = radii[idx % radii.length];
+            var deg = (360 / count) * idx + Math.random() * 30 - 15;
+            var rad = deg * Math.PI / 180;
+            var x   = cx + r * Math.cos(rad) - 4; /* 4 = half dot width */
+            var y   = cy + r * Math.sin(rad) - 4;
+
+            var dot = document.createElement('span');
+            dot.className = 'participant-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            dot.style.left = x + 'px';
+            dot.style.top  = y + 'px';
+            dot.style.animationDelay = (0.7 + idx * 0.12) + 's';
+
+            /* alternate pulse / join colours */
+            if (idx % 3 === 1) {
+                dot.style.background = 'var(--join)';
+                dot.style.boxShadow  = '0 0 5px 2px var(--join-glow)';
+            } else {
+                dot.style.boxShadow  = '0 0 5px 2px var(--pulse-glow)';
+            }
+            orbits.appendChild(dot);
+        })(i);
+    }
+
+    /* Update room-count text with a simulated "joining" animation */
+    var el = document.getElementById('roomCount');
+    if (el) {
+        var n = 3 + Math.floor(Math.random() * 8); /* 3-10 */
+        setTimeout(function () {
+            el.textContent = n + ' players ready';
+        }, 900);
     }
 })();
 </script>
