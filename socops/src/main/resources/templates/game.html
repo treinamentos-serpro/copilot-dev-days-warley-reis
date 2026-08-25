@@ -17,22 +17,28 @@
 <!-- ============================================================= -->
 <!--  LOBBY — visible before a game starts                          -->
 <!-- ============================================================= -->
-<div id="lobbyView" class="flex flex-col items-center justify-center min-h-full p-6 bg-gray-50">
-    <div class="text-center max-w-sm">
-        <h1 class="text-4xl font-bold text-gray-900 mb-2">Soc Ops</h1>
-        <p class="text-lg text-gray-600 mb-8">Social Bingo</p>
+<div id="lobbyView" class="socops-lobby-shell flex flex-col items-center justify-center min-h-full p-6">
+    <div class="socops-lobby-editorial max-w-md w-full">
+        <p class="socops-kicker">Soc Ops / Social Bingo</p>
+        <h1 class="socops-lobby-title">
+            Start with a question.
+            <span>Finish with a conversation.</span>
+        </h1>
+        <p id="lobbyIntro" class="socops-lobby-lead">
+            Wander the room, follow your curiosity, and mark each square when you meet someone who matches it.
+        </p>
 
-        <div class="bg-white rounded-lg p-6 shadow-sm border border-gray-200 mb-8">
-            <h2 class="font-semibold text-gray-800 mb-3">How to play</h2>
-            <ul class="text-left text-gray-600 text-sm space-y-2">
-                <li>• Find people who match the questions</li>
-                <li>• Tap a square when you find a match</li>
-                <li>• Get 5 in a row to win!</li>
+        <div class="socops-lobby-card mb-8" aria-label="How to play">
+            <h2 class="socops-lobby-card-title">How to play</h2>
+            <ul class="socops-lobby-list">
+                <li>Find people who match the prompts.</li>
+                <li>Tap a square after each match.</li>
+                <li>Get 5 in a row to win.</li>
             </ul>
         </div>
 
-        <button onclick="launchGame()"
-                class="w-full bg-accent text-white font-semibold py-4 px-8 rounded-lg text-lg accent-active transition-colors">
+        <button onclick="launchGame()" aria-describedby="lobbyIntro"
+                class="socops-lobby-cta w-full font-semibold py-4 px-8 rounded-lg text-lg accent-active transition-colors">
             Start Game
         </button>
     </div>
